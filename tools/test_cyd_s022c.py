@@ -19,8 +19,10 @@ class CydS022cTests(unittest.TestCase):
 
     def test_cst816s_reads_finger_count_then_coordinates(self):
         display = (ROOT / "esp32_marauder" / "Display.cpp").read_text()
-        self.assertIn("Wire.write(0x01); // finger count, followed by X/Y coordinate registers", display)
-        self.assertIn("Wire.requestFrom(static_cast<uint8_t>(0x15), static_cast<uint8_t>(5))", display)
+        self.assertIn("Wire.write(0x01); // GestureID, FingerNum, X/Y coordinate registers", display)
+        self.assertIn("Wire.requestFrom(static_cast<uint8_t>(0x15), static_cast<uint8_t>(6))", display)
+        self.assertIn("const uint8_t gesture = Wire.read();", display)
+        self.assertIn("const uint8_t fingers = Wire.read();", display)
 
     def test_capacitive_touch_still_builds_tft_button_implementation(self):
         patch = (ROOT / "tools" / "patch_tft_espi_s022c.py").read_text()
