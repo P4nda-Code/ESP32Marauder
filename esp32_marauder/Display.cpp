@@ -16,14 +16,17 @@ namespace {
 #ifdef HAS_CST816S
 bool readCST816S(uint16_t& x, uint16_t& y) {
   Wire.beginTransmission(0x15);
-  Wire.write(0x01); // finger count, followed by X/Y coordinate registers
+  Wire.write(0x01); // GestureID, FingerNum, X/Y coordinate registers
   if (Wire.endTransmission(false) != 0) return false;
-  if (Wire.requestFrom(static_cast<uint8_t>(0x15), static_cast<uint8_t>(5)) != 5) return false;
+  // CST816S registers 0x01..0x06: gesture, fingers, XH, XL, YH, YL.
+  if (Wire.requestFrom(static_cast<uint8_t>(0x15), static_cast<uint8_t>(6)) != 6) return false;
+  const uint8_t gesture = Wire.read();
   const uint8_t fingers = Wire.read();
   const uint8_t x_high = Wire.read();
   const uint8_t x_low = Wire.read();
   const uint8_t y_high = Wire.read();
   const uint8_t y_low = Wire.read();
+  (void)gesture;
   if ((fingers & 0x0F) == 0) return false;
   x = ((x_high & 0x0F) << 8) | x_low;
   y = ((y_high & 0x0F) << 8) | y_low;
