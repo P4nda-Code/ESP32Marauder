@@ -112,7 +112,8 @@ int8_t Display::menuButton(uint16_t *x, uint16_t *y, bool pressed, bool check_ho
 }
 
 uint8_t Display::updateTouch(uint16_t *x, uint16_t *y, uint16_t threshold) {
-  #ifdef HAS_ILI9341
+  // CST816-family controllers (including CST820) are independent of LCD driver.
+  #if defined(HAS_ILI9341) || defined(HAS_CST816S)
     if (!this->headless_mode) {
       #if defined(HAS_CST816S)
         uint16_t raw_x, raw_y;
