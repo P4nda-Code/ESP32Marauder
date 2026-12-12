@@ -72,7 +72,7 @@ new_init = """  #if defined(MARAUDER_CYD_S022C)                         \\
 """
 replace_pattern_once(
     parallel_header,
-    r"(?m)^  #define CONSTRUCTOR_INIT_TFT_DATA_BUS[^\n]*\\\n.*?^  }[^\n]*\\?\n",
+    r"(?ms)^  #define CONSTRUCTOR_INIT_TFT_DATA_BUS.*?(?=^  // Mask for the 8 data bits)",
     new_init,
 )
 
