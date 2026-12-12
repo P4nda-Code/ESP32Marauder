@@ -1,6 +1,8 @@
 name: Build and Push Parallel
 
 on:
+  push:
+    branches: [feature/cyd-s022c]
   workflow_dispatch:
     inputs:
       create_release:
@@ -18,7 +20,7 @@ concurrency:
 jobs:
   compile_sketch:
     name: build ${{ matrix.board.name }}
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'full-hardware-ci' || (github.event_name == 'pull_request' && matrix.board.flag == 'MARAUDER_CYD_S022C') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'full-hardware-ci' || ((github.event_name == 'pull_request' || github.event_name == 'push') && matrix.board.flag == 'MARAUDER_CYD_S022C') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
