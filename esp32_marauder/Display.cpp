@@ -3,6 +3,10 @@
 #include "DisplayLine.h"
 #include "lang_var.h"
 
+#ifdef HAS_CST816S
+  #include <Wire.h>
+#endif
+
 #ifdef HAS_SCREEN
 
 extern void backlightOn();
