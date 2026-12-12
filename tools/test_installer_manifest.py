@@ -199,7 +199,7 @@ class InstallerManifestTests(unittest.TestCase):
             self.assertEqual(release["metadataStatus"], "authoritative")
             self.assertEqual(release["channel"], "stable")
             self.assertEqual(release["sourceCommit"], "a" * 40)
-            self.assertEqual(len(release["targets"]), 30)
+            self.assertEqual(len(release["targets"]), 31)
             self.assertIn("/" + "a" * 40 + "/", release["$schema"])
 
     def test_combiner_rejects_target_identity_drift(self) -> None:
