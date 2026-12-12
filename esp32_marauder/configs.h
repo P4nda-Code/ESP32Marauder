@@ -1015,13 +1015,13 @@
     #endif
 
     #ifdef MARAUDER_CYD_S022C
+      // GPIO0 drives the S022C backlight; use the touchscreen instead of
+      // treating the shared BOOT/backlight line as a menu button.
       #define L_BTN -1
-      #define C_BTN 0
+      #define C_BTN -1
       #define U_BTN -1
       #define R_BTN -1
       #define D_BTN -1
-      #define HAS_C
-      #define C_PULL true
     #endif
 
     #ifdef MARAUDER_CYD_MICRO
@@ -1832,6 +1832,7 @@
     #endif
 
     #if defined(MARAUDER_CYD_S022C)
+      #define TFT_BL 0
       #define CHAN_PER_PAGE 7
       #define SCREEN_CHAR_WIDTH 40
       #define HAS_ILI9341
