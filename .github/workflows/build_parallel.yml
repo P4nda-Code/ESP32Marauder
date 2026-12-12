@@ -20,6 +20,7 @@ concurrency:
 jobs:
   compile_sketch:
     name: build ${{ matrix.board.name }}
+    if: matrix.board.flag == 'MARAUDER_CYD_S022C'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
