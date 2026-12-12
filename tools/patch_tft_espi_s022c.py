@@ -12,6 +12,7 @@ root = Path("CustomTFT_eSPI")
 class_header = root / "TFT_eSPI.h"
 parallel_header = root / "Processors" / "TFT_eSPI_ESP32.h"
 parallel_source = root / "Processors" / "TFT_eSPI_ESP32.c"
+tft_source = root / "TFT_eSPI.cpp"
 
 
 def replace_once(path, old, new):
@@ -185,5 +186,22 @@ new_gpio = """  // The pinned 2020 driver references esp32_gpioMux, which is not
   pinMode(gpio, mode);
 """
 replace_once(parallel_source, old_gpio, new_gpio)
+
+
+# TFT_eSPI_Button is used by Marauder's on-screen menu even when the board
+# uses an I2C capacitive touch controller. This old fork incorrectly compiles
+# Button.cpp only when TOUCH_CS (the separate resistive-touch SPI pin) exists.
+# S022C uses CST816S over I2C and therefore has no TOUCH_CS, leaving every
+# TFT_eSPI_Button method undefined at link time. Keep Touch.cpp conditional,
+# but always compile the independent button implementation.
+replace_pattern_once(
+    tft_source,
+    r'(?ms)^#ifdef TOUCH_CS\\s*\\n\\s*#include "Extensions/Touch.cpp"\\s*\\n\\s*#include "Extensions/Button.cpp"\\s*\\n#endif',
+    '#ifdef TOUCH_CS\\n'
+    '  #include "Extensions/Touch.cpp"\\n'
+    '#endif\\n\\n'
+    '// Button widgets are independent of resistive TOUCH_CS.\\n'
+    '#include "Extensions/Button.cpp"',
+)
 
 print("Applied S022C high-GPIO-bank patch to the pinned TFT_eSPI driver.")
