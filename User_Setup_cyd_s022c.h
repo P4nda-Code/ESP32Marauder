@@ -2,6 +2,7 @@
 // This board is NOT pin-compatible with the 2432S028 CYD profile.
 #define USER_SETUP_ID 9022
 #define ST7789_DRIVER
+#define ESP32_PARALLEL // Required by this pinned TFT_eSPI fork to expose its ESP32 parallel-bus class members
 #define TFT_PARALLEL_8_BIT
 
 #define TFT_WIDTH  240
