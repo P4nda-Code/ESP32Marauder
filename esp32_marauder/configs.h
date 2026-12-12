@@ -2645,7 +2645,7 @@
     //#define BUTTON_ARRAY_LEN 5
   #endif
 
-  #if defined(MARAUDER_CYD_MICRO)
+  #if defined(MARAUDER_CYD_MICRO) || defined(MARAUDER_CYD_S022C)
     #define BANNER_TIME 100
     
     #define COMMAND_PREFIX "!"
