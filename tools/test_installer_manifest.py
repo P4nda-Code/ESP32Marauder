@@ -68,8 +68,8 @@ class InstallerManifestTests(unittest.TestCase):
         self.assertIn("github.event_name == 'release'", installer_workflow)
         self.assertIn('marauder-installer-assets.zip', installer_workflow)
         self.assertNotIn('release-assets/*.bin\n', installer_workflow)
-        self.assertEqual(len(registry["targets"]), 30)
-        self.assertEqual(len(boards), 27)
+        self.assertEqual(len(registry["targets"]), 31)
+        self.assertEqual(len(boards), 28)
         self.assertEqual(
             private_flags,
             {"MARAUDER_V8", "MARAUDER_MINI_V3", "DUAL_MINI_C5"},
