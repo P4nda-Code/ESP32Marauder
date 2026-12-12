@@ -173,9 +173,15 @@ replace_once(parallel_source, old_read, new_read)
 
 old_gpio = """  if(mode == INPUT) GPIO.enable_w1tc = ((uint32_t)1 << gpio);
   else GPIO.enable_w1ts = ((uint32_t)1 << gpio);
+
+  ESP_REG(DR_REG_IO_MUX_BASE + esp32_gpioMux[gpio].reg) // Register lookup
+    = ((uint32_t)2 << FUN_DRV_S)                        // Set drive strength 2
+    | (FUN_IE)                                          // Input enable
+    | ((uint32_t)2 << MCU_SEL_S);                       // Function select 2
+  GPIO.pin[gpio].val = 1;                               // Set pin HIGH
 """
-new_gpio = """  // Use Arduino GPIO setup here: the pinned 2020 driver references
-  // esp32_gpioMux, which is not exported by the ESP32 2.0.11 core.
+new_gpio = """  // The pinned 2020 driver references esp32_gpioMux, which is not
+  // exported by the ESP32 2.0.11 core used for this firmware build.
   pinMode(gpio, mode);
 """
 replace_once(parallel_source, old_gpio, new_gpio)
