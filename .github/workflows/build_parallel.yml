@@ -292,6 +292,11 @@ jobs:
           arduino-cli compile \
             --fqbn "${{ matrix.board.fbqn }}" \
             --build-path "$BUILD_DIR" \
+            --build-property compiler.cpp.extra_flags='-DMARAUDER_CYD_S022C' \
+            ./esp32_marauder
+          arduino-cli compile \
+            --fqbn "${{ matrix.board.fbqn }}" \
+            --build-path "$BUILD_DIR" \
             --show-properties=expanded \
             --build-property compiler.cpp.extra_flags='-DMARAUDER_CYD_S022C' \
             ./esp32_marauder > "$BUILD_DIR/arduino-build-properties.txt"
