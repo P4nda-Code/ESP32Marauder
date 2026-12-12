@@ -11,7 +11,7 @@
 #endif
 #include "SD.h"
 #include "SPIFFS.h"
-#ifdef HAS_C5_SD
+#if defined(HAS_C5_SD) || defined(HAS_SEPARATE_SD)
   #include "SPI.h"
 #endif
 #include "Buffer.h"
