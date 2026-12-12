@@ -24,7 +24,9 @@ replace_once(
     class_header,
     "uint32_t xset_mask[256]; // Makes Sprite rendering test 33% faster, for slower macro equivalent",
     "uint32_t xset_mask[256]; // Low GPIO bank lookup table\n"
-    "           uint32_t xset_mask_high[256]; // GPIO32+ lookup table for S022C"
+    "#if defined(MARAUDER_CYD_S022C)\n"
+    "           uint32_t xset_mask_high[256]; // GPIO32+ lookup table for S022C\n"
+    "#endif"
 )
 
 old_init = """  #define PARALLEL_INIT_TFT_DATA_BUS               \\
@@ -77,6 +79,21 @@ new_masks = """  // S022C has D6/D7 on GPIO33/GPIO32, so split the mask across G
 """ + old_masks + """  #endif
 """
 replace_once(header, old_masks, new_masks)
+
+# The S022C branch above defines its own two-bank clear masks. Keep the
+# stock WR/data clear-mask calculation exclusive to other targets.
+stock_clear = """  #if (TFT_WR >= 32)
+    // Data bits and the write line are cleared sequentially
+    #define GPIO_OUT_CLR_MASK (GPIO_DIR_MASK); WR_L
+  #elif (TFT_WR >= 0)
+    // Data bits and the write line are cleared to 0 in one step (1.25x faster)
+    #define GPIO_OUT_CLR_MASK (GPIO_DIR_MASK | (1 << TFT_WR))
+  #else
+    #define GPIO_OUT_CLR_MASK
+  #endif
+
+"""
+replace_once(header, stock_clear, "#if !defined(MARAUDER_CYD_S022C)\\n" + stock_clear + "#endif\\n\\n")
 
 # Replace the byte/word macros with a two-bank-aware S022C path; retain stock
 # macros byte-for-byte for every other TFT_eSPI target.
