@@ -6,6 +6,7 @@ to GPIO33,32. The upstream driver assumes every data pin is in GPIO.out.
 This patch adds a target-only second-bank lookup/write/read path.
 """
 from pathlib import Path
+import re
 
 root = Path("CustomTFT_eSPI")
 class_header = root / "TFT_eSPI.h"
@@ -21,6 +22,13 @@ def replace_once(path, old, new):
             f"{path}: expected exactly one patch anchor, found {count}: {old[:100]!r}"
         )
     path.write_text(text.replace(old, new, 1))
+
+def replace_pattern_once(path, pattern, new, flags=re.MULTILINE | re.DOTALL):
+    text = path.read_text()
+    updated, count = re.subn(pattern, lambda _match: new, text, count=1, flags=flags)
+    if count != 1:
+        raise SystemExit(f"{path}: expected one regex patch anchor, found {count}: {pattern!r}")
+    path.write_text(updated)
 
 
 replace_once(
@@ -62,7 +70,11 @@ new_init = """  #if defined(MARAUDER_CYD_S022C)                         \\
   #else                                                          \\
 """ + old_init + """  #endif
 """
-replace_once(parallel_header, old_init, new_init)
+replace_pattern_once(
+    parallel_header,
+    r"(?m)^  #define CONSTRUCTOR_INIT_TFT_DATA_BUS[^\n]*\\\n.*?^  }[^\n]*\\?\n",
+    new_init,
+)
 
 old_bus = """  // Mask for the 8 data bits to set pin directions
   #define dir_mask ((1 << TFT_D0) | (1 << TFT_D1) | (1 << TFT_D2) | (1 << TFT_D3) | (1 << TFT_D4) | (1 << TFT_D5) | (1 << TFT_D6) | (1 << TFT_D7))
