@@ -99,7 +99,11 @@ new_bus = """  #if defined(MARAUDER_CYD_S022C)
   #else
 """ + old_bus + """  #endif
 """
-replace_once(parallel_header, old_bus, new_bus)
+replace_pattern_once(
+    parallel_header,
+    r"(?ms)^[ \\t]*// Mask for the 8 data bits to set pin directions.*?(?=^[ \\t]*// Real-time shifting alternative)",
+    new_bus,
+)
 
 old_writes = """  // Write 8 bits to TFT
   #define tft_Write_8(C)  GPIO.out_w1tc = clr_mask; GPIO.out_w1ts = set_mask((uint8_t)(C)); WR_H
