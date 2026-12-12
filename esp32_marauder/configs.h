@@ -32,6 +32,7 @@
   //#define XIAO_ESP32_C5
   //#define MARAUDER_REV_FEATHER
   //#define MARAUDER_CYD_MICRO // 2432S028
+  //#define MARAUDER_CYD_S022C // ESP32-2432S022C: ST7789 parallel + CST816S touch
   //#define MARAUDER_CYD_2USB // Another 2432S028 but it has tWo UsBs OoOoOoO
   //#define MARAUDER_CYD_GUITION // ESP32-2432S024 GUITION
   //#define MARAUDER_CYD_3_5_INCH
@@ -109,6 +110,8 @@
     #define HARDWARE_NAME "Marauder v6.1"
   #elif defined(MARAUDER_CYD_MICRO)
     #define HARDWARE_NAME "CYD 2432S028"
+  #elif defined(MARAUDER_CYD_S022C)
+    #define HARDWARE_NAME "CYD 2432S022C"
   #elif defined(MARAUDER_CYD_2USB)
     #define HARDWARE_NAME "CYD 2432S028 2USB"
   #elif defined(MARAUDER_CYD_3_5_INCH)
@@ -183,7 +186,7 @@
       defined(MARAUDER_MULTIBOARD_S3) || defined(ESP32_LDDB) || \
       defined(MARAUDER_DEV_BOARD_PRO) || defined(XIAO_ESP32_S3) || \
       defined(XIAO_ESP32_C5) || defined(MARAUDER_REV_FEATHER) || \
-      defined(MARAUDER_CYD_MICRO) || defined(MARAUDER_CYD_2USB) || \
+      defined(MARAUDER_CYD_MICRO) || defined(MARAUDER_CYD_S022C) || defined(MARAUDER_CYD_2USB) || \
       defined(MARAUDER_CYD_GUITION) || defined(MARAUDER_CYD_3_5_INCH) || \
       defined(MARAUDER_C5) || defined(MARAUDER_T_DONGLE_C5) || \
       defined(MARAUDER_CARDPUTER) || defined(MARAUDER_CARDPUTER_ADV) || \
@@ -410,6 +413,20 @@
     #define HAS_GPS
     #define HAS_CYD_TOUCH
     //#define HAS_NIMBLE_2
+    #define HAS_DIRECT_UPLOAD
+  #endif
+
+  #ifdef MARAUDER_CYD_S022C
+    #define HAS_TOUCH
+    #define HAS_BT
+    #define HAS_BT_REMOTE
+    #define HAS_BUTTONS
+    #define HAS_SCREEN
+    #define HAS_FULL_SCREEN
+    #define HAS_SD
+    #define USE_SD
+    #define HAS_CST816S
+    #define HAS_SEPARATE_SD
     #define HAS_DIRECT_UPLOAD
   #endif
 
@@ -995,6 +1012,16 @@
       #define U_PULL true
       #define R_PULL true
       #define D_PULL true
+    #endif
+
+    #ifdef MARAUDER_CYD_S022C
+      // GPIO0 drives the S022C backlight; use the touchscreen instead of
+      // treating the shared BOOT/backlight line as a menu button.
+      #define L_BTN -1
+      #define C_BTN -1
+      #define U_BTN -1
+      #define R_BTN -1
+      #define D_BTN -1
     #endif
 
     #ifdef MARAUDER_CYD_MICRO
@@ -1804,6 +1831,55 @@
       #define KIT_LED_BUILTIN 13
     #endif
 
+    #if defined(MARAUDER_CYD_S022C)
+      #define TFT_BL 0
+      #define CHAN_PER_PAGE 7
+      #define SCREEN_CHAR_WIDTH 40
+      #define HAS_ILI9341
+      #define HAS_ST7789
+      #define BANNER_TEXT_SIZE 2
+      #ifndef TFT_WIDTH
+        #define TFT_WIDTH 240
+      #endif
+      #ifndef TFT_HEIGHT
+        #define TFT_HEIGHT 320
+      #endif
+      #define GRAPH_VERT_LIM TFT_HEIGHT/2 - 1
+      #define EXT_BUTTON_WIDTH 30
+      #define SCREEN_BUFFER
+      #define MAX_SCREEN_BUFFER 21
+      #define SCREEN_ORIENTATION 0
+      #define CHAR_WIDTH 12
+      #define SCREEN_WIDTH TFT_WIDTH
+      #define SCREEN_HEIGHT TFT_HEIGHT
+      #define HEIGHT_1 TFT_WIDTH
+      #define WIDTH_1 TFT_HEIGHT
+      #define STANDARD_FONT_CHAR_LIMIT (TFT_WIDTH/6)
+      #define TEXT_HEIGHT 16
+      #define BOT_FIXED_AREA 0
+      #define TOP_FIXED_AREA 48
+      #define YMAX 320
+      #define minimum(a,b) (((a) < (b)) ? (a) : (b))
+      #define MENU_FONT &FreeMono9pt7b
+      #define BUTTON_SCREEN_LIMIT 12
+      #define BUTTON_ARRAY_LEN BUTTON_SCREEN_LIMIT
+      #define STATUS_BAR_WIDTH 16
+      #define LVGL_TICK_PERIOD 6
+      #define FRAME_X 100
+      #define FRAME_Y 64
+      #define FRAME_W 120
+      #define FRAME_H 50
+      #define REDBUTTON_X FRAME_X
+      #define REDBUTTON_Y FRAME_Y
+      #define REDBUTTON_W (FRAME_W/2)
+      #define REDBUTTON_H FRAME_H
+      #define GREENBUTTON_X (REDBUTTON_X + REDBUTTON_W)
+      #define GREENBUTTON_Y FRAME_Y
+      #define GREENBUTTON_W (FRAME_W/2)
+      #define GREENBUTTON_H FRAME_H
+      #define STATUSBAR_COLOR 0x4A49
+    #endif
+
     #if defined(MARAUDER_CYD_2USB)
       #define CHAN_PER_PAGE 7
 
@@ -2569,7 +2645,7 @@
     //#define BUTTON_ARRAY_LEN 5
   #endif
 
-  #if defined(MARAUDER_CYD_MICRO)
+  #if defined(MARAUDER_CYD_MICRO) || defined(MARAUDER_CYD_S022C)
     #define BANNER_TIME 100
     
     #define COMMAND_PREFIX "!"
@@ -2824,6 +2900,10 @@
     #endif
 
     #ifdef MARAUDER_CYD_MICRO
+      #define SD_CS 5
+    #endif
+
+    #ifdef MARAUDER_CYD_S022C
       #define SD_CS 5
     #endif
 
@@ -3243,6 +3323,9 @@
       #undef HAS_AXP2101
       #undef HAS_IP5306
 
+    #elif defined(MARAUDER_CYD_S022C)
+      #define I2C_SDA 21
+      #define I2C_SCL 22
     #elif defined(MARAUDER_CYD_MICRO)
       #define I2C_SDA 22
       #define I2C_SCL 27
@@ -3388,6 +3471,12 @@
 
   //// STUPID CYD STUFF
   #if defined(HAS_CYD_TOUCH) || defined(HAS_C5_SD) || defined(HAS_SEPARATE_SD)
+    #ifdef MARAUDER_CYD_S022C
+      #define SD_MISO      19
+      #define SD_MOSI      23
+      #define SD_SCK       18
+    #endif
+
     #ifdef MARAUDER_CYD_MICRO
       #define XPT2046_IRQ  36
       #define XPT2046_MOSI 32

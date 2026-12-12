@@ -1,24 +1,25 @@
 name: Build and Push Parallel
 
 on:
+  push:
+    branches: [feature/cyd-s022c]
   workflow_dispatch:
     inputs:
       create_release:
         description: "Create the draft release after the full matrix passes"
         required: true
         type: boolean
-        default: true
+        default: false
   pull_request:
-    types: [labeled]
+    types: [labeled, opened, synchronize, reopened]
 
 concurrency:
   group: full-hardware-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   compile_sketch:
     name: build ${{ matrix.board.name }}
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'full-hardware-ci' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -51,7 +52,7 @@ jobs:
           - { name: "Marauder Pancake",              flag: "MARAUDER_PANCAKE",         fbqn: "esp32:esp32:esp32c5:FlashSize=8M,PartitionScheme=default_8MB,PSRAM=enabled",                    file_name: "pancake",                 tft: true,  tft_file: "User_Setup_marauder_pancake.h",      build_dir: "esp32c5",                    addr: "0x2000",   idf_ver: "3.3.4",    nimble_ver: "2.3.8",   esp_async: "bigbrodude6119/ESPAsyncWebServer",    esp_async_ver: "master", tft_repo: "H4W9/TFT_eSPI", tft_ref: "ESP32-C5" }
           - { name: "Waveshare ESP32-C5-Touch-LCD-3.5", flag: "MARAUDER_WS_C5_35",      fbqn: "esp32:esp32:esp32c5:FlashSize=8M,PartitionScheme=default_8MB,PSRAM=enabled",                    file_name: "ws_c5_35",                 tft: true,  tft_file: "User_Setup_ws_c5_35.h",             build_dir: "esp32c5",                    addr: "0x2000",   idf_ver: "3.3.4",    nimble_ver: "2.3.8",   esp_async: "bigbrodude6119/ESPAsyncWebServer",    esp_async_ver: "master", tft_repo: "H4W9/TFT_eSPI", tft_ref: "ESP32-C5" }
           - { name: "POOM",                           flag: "MARAUDER_POOM",             fbqn: "esp32:esp32:esp32c5:FlashSize=8M,PartitionScheme=default_8MB,PSRAM=enabled",                    file_name: "poom",                    tft: false, tft_file: "",                                   build_dir: "esp32c5",                    addr: "0x2000",   idf_ver: "3.3.4",    nimble_ver: "2.3.8",   esp_async: "bigbrodude6119/ESPAsyncWebServer",    esp_async_ver: "master" }
-          
+          - { name: "Marauder CYD 2432S022C", flag: "MARAUDER_CYD_S022C", fbqn: "esp32:esp32:d32:PartitionScheme=min_spiffs", file_name: "cyd_2432S022C", tft: true, tft_file: "User_Setup_cyd_s022c.h", build_dir: "d32", addr: "0x1000", idf_ver: "2.0.11", nimble_ver: "1.3.8", esp_async: "bigbrodude6119/ESPAsyncWebServer", esp_async_ver: "master", tft_repo: "justcallmekoko/TFT_eSPI", tft_ref: "ddabd86dc81fc51e0e9dbef19ada77584f09ee40" }
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
@@ -263,6 +264,10 @@ jobs:
             }
           fi
 
+      - name: Patch TFT_eSPI for CYD S022C GPIO32/33
+        if: matrix.board.flag == 'MARAUDER_CYD_S022C'
+        run: python3 tools/patch_tft_espi_s022c.py
+
       - name: Configure LilyGo T-Dongle C5 partition table
         if: matrix.board.flag == 'MARAUDER_T_DONGLE_C5'
         run: cp installer/partitions/t_dongle_c5.csv esp32_marauder/partitions.csv
@@ -276,6 +281,39 @@ jobs:
           arduino-platform: esp32:esp32@${{ matrix.board.idf_ver }}
           platform-url: https://github.com/espressif/arduino-esp32/releases/download/${{ matrix.board.idf_ver }}/package_esp32_dev_index.json
 
+      - name: Generate complete S022C factory flash package
+        if: matrix.board.flag == 'MARAUDER_CYD_S022C'
+        run: |
+          set -euo pipefail
+          VERSION_DOT=$(grep '#define MARAUDER_VERSION' ./esp32_marauder/configs.h | sed -E 's/.*"v([^"]+)".*/v\1/')
+          DATE=$(date +%Y%m%d)
+          BUILD_DIR="$GITHUB_WORKSPACE/esp32_marauder/build/cyd-s022c-installer"
+          mkdir -p "$BUILD_DIR"
+          arduino-cli compile \
+            --fqbn "${{ matrix.board.fbqn }}" \
+            --build-path "$BUILD_DIR" \
+            --build-property compiler.cpp.extra_flags='-DMARAUDER_CYD_S022C' \
+            ./esp32_marauder
+          arduino-cli compile \
+            --fqbn "${{ matrix.board.fbqn }}" \
+            --build-path "$BUILD_DIR" \
+            --show-properties=expanded \
+            --build-property compiler.cpp.extra_flags='-DMARAUDER_CYD_S022C' \
+            ./esp32_marauder > "$BUILD_DIR/arduino-build-properties.txt"
+          python3 tools/build_s022c_factory.py \
+            --build-dir "$BUILD_DIR" \
+            --version "$VERSION_DOT" \
+            --release-date "$DATE" \
+            --source-commit "$GITHUB_SHA" \
+            --output-dir cyd-s022c-factory
+      - name: Upload complete S022C factory flash package
+        if: matrix.board.flag == 'MARAUDER_CYD_S022C'
+        uses: actions/upload-artifact@v4
+        with:
+          name: marauder-cyd-s022c-factory
+          path: cyd-s022c-factory/*
+          if-no-files-found: error
+          retention-days: 30
       #- name: Rename Marauder ${{ matrix.board.name }} bin
       #  run: |
       #    mv ./esp32_marauder/build/esp32.esp32.${{ matrix.board.build_dir }}/esp32_marauder.ino.bin ./esp32_marauder/build/esp32.esp32.${{ matrix.board.build_dir }}/esp32_marauder.${{ matrix.board.file_name }}.bin

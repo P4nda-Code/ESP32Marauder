@@ -11,7 +11,7 @@
 #endif
 #include "SD.h"
 #include "SPIFFS.h"
-#ifdef HAS_C5_SD
+#if defined(HAS_C5_SD) || defined(HAS_SEPARATE_SD)
   #include "SPI.h"
 #endif
 #include "Buffer.h"
@@ -44,7 +44,7 @@ struct SDDirectoryEntry {
 class SDInterface {
 
   private:
-  #if (defined(MARAUDER_M5STICKC) || defined(HAS_CYD_TOUCH) || defined(MARAUDER_CARDPUTER) || defined(MARAUDER_CARDPUTER_ADV))
+  #if (defined(MARAUDER_M5STICKC) || defined(HAS_CYD_TOUCH) || defined(HAS_SEPARATE_SD) || defined(MARAUDER_CARDPUTER) || defined(MARAUDER_CARDPUTER_ADV))
     SPIClass *spiExt;
   #elif defined(HAS_C5_SD)
     SPIClass* _spi;

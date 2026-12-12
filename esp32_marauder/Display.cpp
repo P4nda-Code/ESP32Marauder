@@ -3,11 +3,36 @@
 #include "DisplayLine.h"
 #include "lang_var.h"
 
+#ifdef HAS_CST816S
+  #include <Wire.h>
+#endif
+
 #ifdef HAS_SCREEN
 
 extern void backlightOn();
 
 namespace {
+
+#ifdef HAS_CST816S
+bool readCST816S(uint16_t& x, uint16_t& y) {
+  Wire.beginTransmission(0x15);
+  Wire.write(0x01); // GestureID, FingerNum, X/Y coordinate registers
+  if (Wire.endTransmission(false) != 0) return false;
+  // CST816S registers 0x01..0x06: gesture, fingers, XH, XL, YH, YL.
+  if (Wire.requestFrom(static_cast<uint8_t>(0x15), static_cast<uint8_t>(6)) != 6) return false;
+  const uint8_t gesture = Wire.read();
+  const uint8_t fingers = Wire.read();
+  const uint8_t x_high = Wire.read();
+  const uint8_t x_low = Wire.read();
+  const uint8_t y_high = Wire.read();
+  const uint8_t y_low = Wire.read();
+  (void)gesture;
+  if ((fingers & 0x0F) == 0) return false;
+  x = ((x_high & 0x0F) << 8) | x_low;
+  y = ((y_high & 0x0F) << 8) | y_low;
+  return x < 240 && y < 320;
+}
+#endif
 
 uint8_t readLogoAlpha(uint16_t x, uint16_t y) {
   const uint32_t pixel_index = static_cast<uint32_t>(y) * JCMK_LOGO_WIDTH + x;
@@ -87,9 +112,22 @@ int8_t Display::menuButton(uint16_t *x, uint16_t *y, bool pressed, bool check_ho
 }
 
 uint8_t Display::updateTouch(uint16_t *x, uint16_t *y, uint16_t threshold) {
-  #ifdef HAS_ILI9341
+  // CST816-family controllers (including CST820) are independent of LCD driver.
+  #if defined(HAS_ILI9341) || defined(HAS_CST816S)
     if (!this->headless_mode) {
-      #ifdef HAS_CAP_TOUCH
+      #if defined(HAS_CST816S)
+        uint16_t raw_x, raw_y;
+        if (!readCST816S(raw_x, raw_y)) return 0;
+        this->last_touch_ms = millis();
+        switch (this->tft.getRotation()) {
+          case 0: *x = raw_x; *y = raw_y; break;
+          case 1: *x = raw_y; *y = 239 - raw_x; break;
+          case 2: *x = 239 - raw_x; *y = 319 - raw_y; break;
+          case 3: *x = 319 - raw_y; *y = raw_x; break;
+          default: *x = raw_x; *y = raw_y; break;
+        }
+        return 1;
+      #elif defined(HAS_CAP_TOUCH)
         // FT6336 capacitive touch: rotation-aware + edge exclusion
         {
           uint16_t raw_x, raw_y;
@@ -240,7 +278,7 @@ void Display::init() {
 }
 
 void Display::setCalData(bool landscape) {
-  #if !defined(HAS_CYD_TOUCH) && !defined(HAS_CAP_TOUCH)
+  #if !defined(HAS_CYD_TOUCH) && !defined(HAS_CAP_TOUCH) && !defined(HAS_CST816S)
     if (!landscape) {
       #ifdef TFT_SHIELD
         uint16_t calData[5] = { 275, 3494, 361, 3528, 4 }; // tft.setRotation(0); // Portrait with TFT Shield
@@ -288,6 +326,11 @@ void Display::RunSetup() {
     this->touchscreenSPI.begin(XPT2046_CLK, XPT2046_MISO, XPT2046_MOSI, XPT2046_CS);
     this->touchscreen.begin(touchscreenSPI);
     this->touchscreen.setRotation(0);
+  #endif
+
+  #ifdef HAS_CST816S
+    Wire.begin(21, 22);
+    Wire.setClock(400000);
   #endif
 
   #ifdef HAS_CAP_TOUCH

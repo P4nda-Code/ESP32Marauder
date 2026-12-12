@@ -611,6 +611,9 @@ void MenuFunctions::main(uint32_t currentTime)
                          (this->isKeyPressed('s') || this->isKeyPressed('S') || this->isKeyPressed(KEY_ENTER));
     #elif defined(MARAUDER_CARDPUTER) || defined(MARAUDER_CARDPUTER_ADV)
       bool c_btn_press = this->isKeyPressed('(') || this->isKeyPressed(KEY_ENTER);
+    #elif defined(MARAUDER_CYD_S022C)
+      // S022C has capacitive touch, not a center GPIO button.
+      bool c_btn_press = false;
     #endif
 
     #ifndef HAS_ILI9341
@@ -1379,17 +1382,17 @@ void MenuFunctions::updateStatusBar()
                                     16,
                                     STATUSBAR_COLOR,
                                     the_color);
-        display_obj.tft.setTextColor(TFT_WHITE, STATUSBAR_COLOR, true);
+        display_obj.tft.setTextColor(TFT_WHITE, STATUSBAR_COLOR);
 
         display_obj.tft.drawString(gps_obj.getNumSatsString(), 22, 0, 2);
       #elif defined(HAS_SCREEN)
-        display_obj.tft.setTextColor(the_color, STATUSBAR_COLOR, true);
+        display_obj.tft.setTextColor(the_color, STATUSBAR_COLOR);
         display_obj.tft.drawString("GPS", 0, 0, 1);
       #endif
     }
   #endif
 
-  display_obj.tft.setTextColor(TFT_WHITE, STATUSBAR_COLOR, true);
+  display_obj.tft.setTextColor(TFT_WHITE, STATUSBAR_COLOR);
 
   // WiFi Channel Stuff
   uint8_t primaryChannel;
@@ -1494,10 +1497,10 @@ void MenuFunctions::updateStatusBar()
   #endif
 
   #if defined(MARAUDER_POOM)
-    display_obj.tft.setTextColor(the_color, STATUSBAR_COLOR, true);
+    display_obj.tft.setTextColor(the_color, STATUSBAR_COLOR);
     display_obj.tft.drawString("SD", 116, 0, 1);
   #elif defined(HAS_MINI_SCREEN)
-    display_obj.tft.setTextColor(the_color, STATUSBAR_COLOR, true);
+    display_obj.tft.setTextColor(the_color, STATUSBAR_COLOR);
     display_obj.tft.drawString("SD", TFT_WIDTH - 12, 0, 1);
   #endif
 
