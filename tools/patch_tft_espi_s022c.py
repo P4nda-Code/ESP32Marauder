@@ -67,6 +67,7 @@ new_init = """  #if defined(MARAUDER_CYD_S022C)
     if (c & 0x40) xset_mask_high[c] |= (1UL << 1);               \\
     if (c & 0x80) xset_mask_high[c] |= (1UL << 0);               \\
   }                                                              \\
+
   #else
 """ + old_init + """
   #endif
