@@ -54,7 +54,7 @@ old_init = """  #define CONSTRUCTOR_INIT_TFT_DATA_BUS            \\
     if ( c & 0x80 ) xset_mask[c] |= (1 << TFT_D7); \\
   }                                                \\
 """
-new_init = """  #if defined(MARAUDER_CYD_S022C)                         \\
+new_init = """  #if defined(MARAUDER_CYD_S022C)
   #define CONSTRUCTOR_INIT_TFT_DATA_BUS                         \\
   for (int32_t c = 0; c < 256; c++) {                            \\
     xset_mask[c] = 0; xset_mask_high[c] = 0;                     \\
@@ -67,7 +67,7 @@ new_init = """  #if defined(MARAUDER_CYD_S022C)                         \\
     if (c & 0x40) xset_mask_high[c] |= (1UL << 1);               \\
     if (c & 0x80) xset_mask_high[c] |= (1UL << 0);               \\
   }                                                              \\
-  #else                                                          \\
+  #else
 """ + old_init + """
   #endif
 """
