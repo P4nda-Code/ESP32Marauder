@@ -16,7 +16,7 @@ namespace {
 #ifdef HAS_CST816S
 bool readCST816S(uint16_t& x, uint16_t& y) {
   Wire.beginTransmission(0x15);
-  Wire.write(0x02); // finger count, followed by X/Y coordinate registers
+  Wire.write(0x01); // finger count, followed by X/Y coordinate registers
   if (Wire.endTransmission(false) != 0) return false;
   if (Wire.requestFrom(static_cast<uint8_t>(0x15), static_cast<uint8_t>(5)) != 5) return false;
   const uint8_t fingers = Wire.read();
