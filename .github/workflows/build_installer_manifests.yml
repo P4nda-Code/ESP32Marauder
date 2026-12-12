@@ -58,6 +58,7 @@ jobs:
   build:
     name: installer ${{ matrix.board.name }}
     needs: prepare
+    if: ${{ github.event_name == 'release' && github.event.release.prerelease == false }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
