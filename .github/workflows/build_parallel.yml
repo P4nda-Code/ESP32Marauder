@@ -281,6 +281,36 @@ jobs:
           arduino-platform: esp32:esp32@${{ matrix.board.idf_ver }}
           platform-url: https://github.com/espressif/arduino-esp32/releases/download/${{ matrix.board.idf_ver }}/package_esp32_dev_index.json
 
+      - name: Generate complete S022C factory flash package
+        if: matrix.board.flag == 'MARAUDER_CYD_S022C'
+        run: |
+          set -euo pipefail
+          VERSION_DOT=$(grep '#define MARAUDER_VERSION' ./esp32_marauder/configs.h | sed -E 's/.*"v([^"]+)".*/v\1/')
+          DATE=$(date +%Y%m%d)
+          BUILD_DIR="$GITHUB_WORKSPACE/esp32_marauder/build/cyd-s022c-installer"
+          mkdir -p "$BUILD_DIR"
+          arduino-cli compile \
+            --fqbn "${{ matrix.board.fbqn }}" \
+            --build-path "$BUILD_DIR" \
+            --show-properties=expanded \
+            --build-property compiler.cpp.extra_flags='-DMARAUDER_CYD_S022C' \
+            ./esp32_marauder > "$BUILD_DIR/arduino-build-properties.txt"
+          python3 tools/installer_manifest.py \
+            --generate-target \
+            --build-flag MARAUDER_CYD_S022C \
+            --build-dir "$BUILD_DIR" \
+            --version "$VERSION_DOT" \
+            --release-date "$DATE" \
+            --source-commit "$GITHUB_SHA" \
+            --output-dir cyd-s022c-factory
+      - name: Upload complete S022C factory flash package
+        if: matrix.board.flag == 'MARAUDER_CYD_S022C'
+        uses: actions/upload-artifact@v4
+        with:
+          name: marauder-cyd-s022c-factory
+          path: cyd-s022c-factory/*
+          if-no-files-found: error
+          retention-days: 30
       #- name: Rename Marauder ${{ matrix.board.name }} bin
       #  run: |
       #    mv ./esp32_marauder/build/esp32.esp32.${{ matrix.board.build_dir }}/esp32_marauder.ino.bin ./esp32_marauder/build/esp32.esp32.${{ matrix.board.build_dir }}/esp32_marauder.${{ matrix.board.file_name }}.bin
