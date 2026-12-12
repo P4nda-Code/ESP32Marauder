@@ -93,7 +93,7 @@ stock_clear = """  #if (TFT_WR >= 32)
   #endif
 
 """
-replace_once(header, stock_clear, "#if !defined(MARAUDER_CYD_S022C)\\n" + stock_clear + "#endif\\n\\n")
+replace_once(header, stock_clear, "#if !defined(MARAUDER_CYD_S022C)\n" + stock_clear + "#endif\n\n")
 
 # Replace the byte/word macros with a two-bank-aware S022C path; retain stock
 # macros byte-for-byte for every other TFT_eSPI target.
