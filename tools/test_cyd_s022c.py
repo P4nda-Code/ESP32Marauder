@@ -22,6 +22,12 @@ class CydS022cTests(unittest.TestCase):
         self.assertIn("Wire.write(0x01); // finger count, followed by X/Y coordinate registers", display)
         self.assertIn("Wire.requestFrom(static_cast<uint8_t>(0x15), static_cast<uint8_t>(5))", display)
 
+    def test_capacitive_touch_still_builds_tft_button_implementation(self):
+        patch = (ROOT / "tools" / "patch_tft_espi_s022c.py").read_text()
+        self.assertIn('tft_source = root / "TFT_eSPI.cpp"', patch)
+        self.assertIn('#include "Extensions/Button.cpp"', patch)
+        self.assertIn("independent of resistive TOUCH_CS", patch)
+
     def test_s022c_is_a_distinct_ci_and_installer_target(self):
         configs = (ROOT / "esp32_marauder" / "configs.h").read_text()
         workflow = (ROOT / ".github" / "workflows" / "build_parallel.yml").read_text()
