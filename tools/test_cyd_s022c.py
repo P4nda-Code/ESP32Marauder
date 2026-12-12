@@ -1,0 +1,36 @@
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CydS022cTests(unittest.TestCase):
+    def test_board_uses_its_own_parallel_st7789_setup(self):
+        setup = (ROOT / "User_Setup_cyd_s022c.h").read_text()
+        self.assertIn("#define ST7789_DRIVER", setup)
+        self.assertIn("#define TFT_PARALLEL_8_BIT", setup)
+        for pin in (
+            "TFT_D0 15", "TFT_D1 13", "TFT_D2 12", "TFT_D3 14",
+            "TFT_D4 27", "TFT_D5 25", "TFT_D6 33", "TFT_D7 32",
+        ):
+            self.assertIn(pin, setup)
+
+    def test_cst816s_reads_finger_count_then_coordinates(self):
+        display = (ROOT / "esp32_marauder" / "Display.cpp").read_text()
+        self.assertIn("Wire.write(0x01); // finger count, followed by X/Y coordinate registers", display)
+        self.assertIn("Wire.requestFrom(static_cast<uint8_t>(0x15), static_cast<uint8_t>(5))", display)
+
+    def test_s022c_is_a_distinct_ci_and_installer_target(self):
+        configs = (ROOT / "esp32_marauder" / "configs.h").read_text()
+        workflow = (ROOT / ".github" / "workflows" / "build_parallel.yml").read_text()
+        registry = (ROOT / "installer" / "targets.json").read_text()
+        self.assertIn("#define HAS_CST816S", configs)
+        self.assertIn("#define HAS_SEPARATE_SD", configs)
+        self.assertIn('flag: "MARAUDER_CYD_S022C"', workflow)
+        self.assertIn('tft_repo: "justcallmekoko/TFT_eSPI"', workflow)
+        self.assertIn('"buildFlag": "MARAUDER_CYD_S022C"', registry)
+
+
+if __name__ == "__main__":
+    unittest.main()
