@@ -24,6 +24,17 @@ class CydS022cTests(unittest.TestCase):
         self.assertIn("const uint8_t gesture = Wire.read();", display)
         self.assertIn("const uint8_t fingers = Wire.read();", display)
 
+    def test_cst_touch_path_is_not_gated_by_ili9341_lcd(self):
+        display = (ROOT / "esp32_marauder" / "Display.cpp").read_text()
+        self.assertIn(
+            "// CST816-family controllers (including CST820) are independent of LCD driver.",
+            display,
+        )
+        self.assertIn(
+            "#if defined(HAS_ILI9341) || defined(HAS_CST816S)",
+            display,
+        )
+
     def test_capacitive_touch_still_builds_tft_button_implementation(self):
         patch = (ROOT / "tools" / "patch_tft_espi_s022c.py").read_text()
         self.assertIn('tft_source = root / "TFT_eSPI.cpp"', patch)
