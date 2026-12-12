@@ -9,6 +9,7 @@ class CydS022cTests(unittest.TestCase):
     def test_board_uses_its_own_parallel_st7789_setup(self):
         setup = (ROOT / "User_Setup_cyd_s022c.h").read_text()
         self.assertIn("#define ST7789_DRIVER", setup)
+        self.assertIn("#define ESP32_PARALLEL", setup)
         self.assertIn("#define TFT_PARALLEL_8_BIT", setup)
         for pin in (
             "TFT_D0 15", "TFT_D1 13", "TFT_D2 12", "TFT_D3 14",
