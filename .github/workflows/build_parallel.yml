@@ -295,9 +295,7 @@ jobs:
             --show-properties=expanded \
             --build-property compiler.cpp.extra_flags='-DMARAUDER_CYD_S022C' \
             ./esp32_marauder > "$BUILD_DIR/arduino-build-properties.txt"
-          python3 tools/installer_manifest.py \
-            --generate-target \
-            --build-flag MARAUDER_CYD_S022C \
+          python3 tools/build_s022c_factory.py \
             --build-dir "$BUILD_DIR" \
             --version "$VERSION_DOT" \
             --release-date "$DATE" \
